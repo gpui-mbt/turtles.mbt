@@ -4,6 +4,8 @@
 
 ### Added
 
+- `--only <IDS>` runs only the mutants whose ids it names (comma-separated, repeatable, as `--list` prints them and the report writes them), after `--file`, `turtles.toml` and `--in-diff`; an id none of the selected mutants has fails with exit 2 before the baseline, naming it (#54).
+
 ### Changed
 
 - Update `moonbitlang/async` to `0.22.11` and `moonbitlang/x` to `0.5.9` across the root module, fixtures, white-box tests, and standalone `.mbtx` validators; migrate `.mbtx` scripts to `----` frontmatter imports, deprecated `@sys.exit` calls to `@env.exit` (dropping `moonbitlang/x/sys`), and `Buffer::write_bytes` calls to `Buffer::write_bytesview` via `moon fix` for Moon `0.1.20261126` (`moonc v1.0.0-rc1`).
