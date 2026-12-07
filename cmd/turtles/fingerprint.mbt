@@ -40,3 +40,22 @@ fn mutation_identity(mutation : Mutation) -> String {
 fn mutation_id(mutation : Mutation) -> String {
   "m-\{fingerprint_text(mutation_identity(mutation))}"
 }
+
+///|
+/// The mutants whose ids `ids` names, in discovery order. An id that names
+/// none of `mutations` (another file, an edited span, a filter that left it
+/// out) fails before anything runs, so a caller never takes a skipped id for
+/// a verdict.
+fn select_only(
+  mutations : Array[Mutation],
+  ids : Array[String],
+) -> Array[Mutation] raise {
+  let found = mutations.map(mutation_id)
+  let missing = ids.filter(id => !found.contains(id))
+  guard missing.is_empty() else {
+    fail(
+      "--only: no mutant with id \{missing.join(", ")} among the \{mutations.length()} selected; list them with --list",
+    )
+  }
+  mutations.filter(m => ids.contains(mutation_id(m)))
+}

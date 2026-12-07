@@ -114,6 +114,7 @@ struct Config {
   list : Bool
   file_filter : String?
   in_diff : String?
+  only : Array[String]?
   json_report : String?
   timeout_multiplier : Double?
   iterate : Bool

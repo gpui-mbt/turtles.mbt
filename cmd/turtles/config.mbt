@@ -18,6 +18,8 @@ fn print_help() -> Unit {
       #|      --fail-under <PCT>  Exit 1 if the mutation score is below PCT (0-100)
       #|      --file <TEXT>       Only mutate source paths containing TEXT
       #|      --in-diff <FILE>    Select mutants intersecting validated added lines
+      #|      --only <IDS>        Run only the mutants with these ids (comma-separated,
+      #|                        as --list prints them; repeatable)
       #|      --json <PATH>       Write a JSON report to PATH
       #|      --output-dir <DIR>  Report + survivor diffs (default: <dir>/.turtles)
       #|      --iterate           Reuse KILLED/UNVIABLE from the previous report
@@ -46,6 +48,7 @@ fn parse_args(args : Array[String]) -> Config raise {
   let mut list = false
   let mut file_filter : String? = None
   let mut in_diff : String? = None
+  let only : Array[String] = []
   let mut json_report : String? = None
   let mut timeout_multiplier : Double? = None
   let mut iterate = false
@@ -116,6 +119,21 @@ fn parse_args(args : Array[String]) -> Config raise {
           )
         }
         in_diff = Some(args[i])
+      }
+      "--only" => {
+        guard i + 1 < args.length() else { fail("--only requires mutant ids") }
+        i = i + 1
+        for part in args[i].split(",") {
+          let id = part.trim().to_owned()
+          guard id.has_prefix("m-") && id.length() > 2 else {
+            fail(
+              "--only takes mutant ids as --list prints them (m-<hex>), not '\{id}'",
+            )
+          }
+          if !only.contains(id) {
+            only.push(id)
+          }
+        }
       }
       "--json" => {
         guard i + 1 < args.length() else { fail("--json requires a path") }
@@ -205,6 +223,11 @@ fn parse_args(args : Array[String]) -> Config raise {
     list,
     file_filter,
     in_diff,
+    only: if only.is_empty() {
+      None
+    } else {
+      Some(only)
+    },
     json_report,
     timeout_multiplier,
     iterate,

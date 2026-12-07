@@ -268,6 +268,14 @@ async fn execute_with_config(config : Config) -> Int32 {
     Some(snapshot) => verify_diff_snapshots(root, snapshot)
     None => ()
   }
+  let mutations = match config.only {
+    Some(ids) => {
+      let only = select_only(mutations, ids)
+      println("Only: \{only.length()} of \{mutations.length()} selected by id.")
+      only
+    }
+    None => mutations
+  }
   if diff_metadata is Some(_) {
     println(
       "Diff selection: \{mutations.length()} selected, \{diff_excluded} excluded before target filtering (represented new side only).",

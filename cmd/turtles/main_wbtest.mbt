@@ -41,6 +41,7 @@ async test "execute_with_config lists mutations or runs the pipeline" {
       list: false,
       file_filter: None,
       in_diff: None,
+      only: None,
       json_report: Some(report),
       timeout_multiplier: None,
       iterate: false,
