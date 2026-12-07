@@ -364,3 +364,22 @@ test "in-diff requires one non-empty file path" {
     assert_true((Some(parse_args(bad)) catch { _ => None }) is None)
   }
 }
+
+///|
+test "only takes comma-separated mutant ids, repeated, without duplicates" {
+  assert_eq(parse_args(["turtles"]).only, None)
+  assert_eq(
+    parse_args(["turtles", "--only", "m-01,m-02", "--only", " m-03 ,m-01"]).only,
+    Some(["m-01", "m-02", "m-03"]),
+  )
+  for
+    bad in [
+      ["turtles", "--only"],
+      ["turtles", "--only", ""],
+      ["turtles", "--only", "m-"],
+      ["turtles", "--only", "core/json.mbt"],
+      ["turtles", "--only", "m-01,,m-02"],
+    ] {
+    assert_true((Some(parse_args(bad)) catch { _ => None }) is None)
+  }
+}

@@ -41,6 +41,7 @@ async test "execute_with_config lists mutations or runs the pipeline" {
       list: false,
       file_filter: None,
       in_diff: None,
+      only: None,
       json_report: Some(report),
       timeout_multiplier: None,
       iterate: false,
@@ -72,6 +73,41 @@ async test "execute_with_config lists mutations or runs the pipeline" {
       execute_with_config({ ..base, fail_under: Some(51.0), }),
       content="1",
     )
+    // --only runs just the mutant it names: the report holds that one alone.
+    let discovered = discover_mutations(
+      module_dir,
+      None,
+      load_project_config(module_dir),
+      [],
+      [],
+    )
+    assert_true(discovered.length() > 1)
+    let id = mutation_id(discovered[0])
+    let only_report = path_join(temp, "only.json")
+    let _ = execute_with_config({
+      ..base,
+      only: Some([id]),
+      json_report: Some(only_report),
+    })
+    let only_text = @fs.read_file(only_report).text()
+    guard @json.parse(only_text)
+      is { "mutants": [{ "id": String(got), .. }], .. } else {
+      fail("the --only report holds other than one mutant: \{only_text}")
+    }
+    assert_eq(got, id)
+    // An unknown id stops the run before the baseline: no report is written.
+    let missing = path_join(temp, "missing.json")
+    let refused = Ok(
+      execute_with_config({
+        ..base,
+        only: Some(["m-0000000000000000"]),
+        json_report: Some(missing),
+      }),
+    ) catch {
+      _ => Err(())
+    }
+    assert_true(refused is Err(_))
+    assert_true(!@fs.exists(missing))
   })
 }
 

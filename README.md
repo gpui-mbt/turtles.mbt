@@ -62,6 +62,7 @@ The examples below describe the published 0.5.0 release, including `--in-diff` a
 turtles --dir .                    # run all discovered mutants
 turtles --dir . --list             # preview mutations without running tests
 turtles --dir . --file src/parser  # only mutate paths containing TEXT
+turtles --dir . --only m-68ec7f934e1b3942,m-8d38618a83f6a344  # only these mutants, by --list id
 turtles --dir . --target native     # run only what moon compiles for native
 turtles --dir . --target js --list  # preview the js-active mutation set
 turtles --dir . --timeout 120      # per-command timeout in seconds (default 60)
@@ -191,6 +192,11 @@ Path inspection and source reads are separate filesystem operations. If another 
 Diff selection is partial: deletions, unchanged lines, test-only and manifest-only changes cannot establish a full-module result. An empty selection still runs the baseline and its 100% score describes the empty set. Omit `--in-diff` for a full configured run. The report records the scope, exclusions, selected and classified counts, and an FNV-1a fingerprint of the raw diff. The fingerprint detects ordinary changes but is not a security hash. Validation covers only the represented new side, not the entire original revision or changes outside the diff.
 
 Schema 4 adds `execution`, `run_id`, `diagnostics`, and `selection`. Existing schema 3 reports cannot be reused by `--iterate`; the first run after upgrading classifies mutants again. Reuse from completed schema 4 subset runs still requires unchanged inputs and matching tool versions and mutant identities.
+
+### Run only selected mutants
+
+`--only <IDS>` runs only the mutants whose ids it names: comma-separated, repeatable, as `--list` prints them (`[m-…]`) and the report writes them (`id`). An id names a mutant by its file, byte span, both texts and operator group, not its line, so it survives edits elsewhere in the file. It applies after `--file`, `turtles.toml` and `--in-diff`; an id none of the selected mutants has fails with exit 2 before the baseline, naming it, so a caller never reads a skipped id as a verdict. The baseline still runs, `--affected` still scopes each mutant's tests, and the report keeps schema 4 with only those mutants. This is how a driver runs the few mutants a reviewer picked from a change's list.
+
 
 ### Survivor analysis (opt-in)
 
